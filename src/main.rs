@@ -63,7 +63,13 @@ fn print_cores() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// The window icons: the NIRUX logo with a G.
+fn icons(p: &gui::theme::Palette) -> Vec<(u32, u32, Vec<u32>)> {
+    gui::logo::window_icons(p, 'G')
+}
+
 fn main() {
+    nirukit::app::init("nirugame");
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|arg| arg == "--version" || arg == "-V") {
         println!("NIRUGAME {}", env!("CARGO_PKG_VERSION"));
@@ -120,15 +126,20 @@ fn main() {
                 .unwrap_or(app::View::All),
         });
     let started = std::time::Instant::now();
-    let mut app = NirugameApp::new(initial, gui::shell::waker(), started);
+    let app = NirugameApp::new(initial, gui::shell::waker(), started);
     let opts = gui::shell::Opts {
         title: "NIRUGAME",
         class: "nirugame",
         size: (1020, 720),
+        pos: (0, 0),
         min: (360, 360),
-        icon: 'G',
-        timing_env: "NIRUGAME_TIMING",
+        kind: gui::x::Kind::Normal,
+        icon: icons,
+        watch: Vec::new(),
+        claim: None,
+        conn: None,
     };
+    let mut app = gui::ui::Widgets::new(app, "NIRUGAME");
     if let Err(error) = gui::shell::run(&mut app, opts, started) {
         eprintln!("nirugame: display/window initialization failed: {error}");
         std::process::exit(1);

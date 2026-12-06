@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 (2026-12-06)
+
+- The window toolkit and its widgets come from NIRUKIT 0.3.0, the crate
+  shared by the NIRUX GUI apps, instead of a copy of their own. The window
+  looks the same (golden images of every view in three themes); copy and
+  paste work as before.
+- The frame is painted tile by tile into shared memory instead of through
+  a framebuffer of the whole window.
+- The end-to-end test no longer depends on a NIRUSID installed for the
+  user running it.
+
 ## 0.3.0 (2026-11-25)
 
 - ROMs are found in your folders, not only in RetroArch playlists:

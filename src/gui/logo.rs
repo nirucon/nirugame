@@ -175,9 +175,9 @@ pub fn window_icons(p: &Palette, letter: char) -> Vec<(u32, u32, Vec<u32>)> {
                 0xffffff,
             );
             let argb = cv
-                .px
+                .pixels()
                 .iter()
-                .zip(letters.px.iter())
+                .zip(letters.pixels().iter())
                 .map(|(v, l)| {
                     if *l != 0 {
                         0xff00_0000 | p.background

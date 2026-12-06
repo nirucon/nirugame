@@ -216,7 +216,9 @@ sleep 0.5
 kill -0 "$A" 2>/dev/null && fail "Esc did not close"
 
 # Without nirusid the Music view stays as it was: no hand-off button.
-PATH=$(printf '%s' "$PATH" | sed "s|$SB/sid:||")
+# Only the stand-ins and the system: a NIRUSID installed for the user
+# running the test must not count.
+PATH="$SB/bin:/usr/local/bin:/usr/bin:/bin"
 "$BIN" --open music 2>"$SB/err" &
 A=$!
 PIDS="$PIDS $A"

@@ -10,13 +10,9 @@ use std::{
     sync::Arc,
 };
 
-/// Premultiplied-free ARGB pixels (0xAARRGGBB), row by row.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Image {
-    pub w: i32,
-    pub h: i32,
-    pub px: Vec<u32>,
-}
+/// Premultiplied-free ARGB pixels (0xAARRGGBB), row by row: the picture
+/// type of the NIRUKIT widgets.
+pub use nirukit::widgets::Image;
 
 /// The files that may hold the box art of an entry, best match first: the
 /// label in its playlist's folder, then the file name, then the same names
