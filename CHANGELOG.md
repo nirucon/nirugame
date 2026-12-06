@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 (2026-12-06)
+
+- The installer fetches the matching prebuilt binary again: 0.3.1 still
+  pointed at 0.3.0, so updated hosts kept the old version. A test now
+  checks that the installer and the crate version agree.
+
 ## 0.3.1 (2026-12-06)
 
 - The window toolkit and its widgets come from NIRUKIT 0.3.0, the crate
