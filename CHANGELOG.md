@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 (2026-12-07)
+
+- Built on NIRUKIT 0.5.0 (was 0.3.0), the shared toolkit of the NIRUX GUI
+  apps. Same look and behaviour.
+- The `VERSION` file in the source tree states the crate version again.
+
 ## 0.3.2 (2026-12-06)
 
 - The installer fetches the matching prebuilt binary again: 0.3.1 still

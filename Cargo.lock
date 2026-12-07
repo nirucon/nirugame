@@ -159,7 +159,7 @@ dependencies = [
 
 [[package]]
 name = "nirugame"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "ab_glyph",
  "libc",
@@ -173,8 +173,8 @@ dependencies = [
 
 [[package]]
 name = "nirukit"
-version = "0.3.0"
-source = "git+https://github.com/nirucon/nirukit?tag=v0.3.0#07439ae16e1a21a7029324313c28b76824acc6ea"
+version = "0.5.0"
+source = "git+https://github.com/nirucon/nirukit?tag=v0.5.0#2415b1fda547def63b7f7be09effe5130cf139a5"
 dependencies = [
  "ab_glyph",
  "libc",
