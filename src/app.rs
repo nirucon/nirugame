@@ -1488,8 +1488,8 @@ impl App for NirugameApp {
             1
         };
         match act {
-            K::Down => self.move_by(cols, st),
-            K::Up => self.move_by(-cols, st),
+            K::Down if !k.ctrl && !k.alt => self.move_by(cols, st),
+            K::Up if !k.ctrl && !k.alt => self.move_by(-cols, st),
             K::Right if self.grid && !typing => self.move_by(1, st),
             K::Left if self.grid && !typing => self.move_by(-1, st),
             K::PageDown => self.move_by(self.page.max(1) as isize, st),

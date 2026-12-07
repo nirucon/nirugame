@@ -11,10 +11,11 @@ The suite's key standard and look from NIRUKIT 0.6.0 (`nirukit::keys`,
   overlay; the footer says `? keys`.
 - `Ctrl+Q` and `Ctrl+W` quit (new; `Esc` still closes the window when
   nothing else is open).
-- All earlier keys keep working, with Shift as before (`Shift+Enter` the
-  other launcher, Shift with the arrows moves as without). Ctrl with Home,
-  End or the arrows to the side no longer moves (it never was a key of its
-  own).
+- All earlier keys keep working with the same modifiers as before (as
+  hidden entries of the key table): `Shift+Enter` the other launcher,
+  Shift with the arrows, `Esc` and `F5` as without, Ctrl+F with Shift or
+  Alt, any modifier with the page keys, Home and End, and in Music with Up
+  and Down.
 - HiDPI: text, the margins, the details pane, the grid and the logo follow
   the suite's scale (`NIRU_UI_SCALE`, `ui_scale` in
   `~/.config/niruwm/appearance.toml`, else `Xft.dpi`); at scale 1 nothing
