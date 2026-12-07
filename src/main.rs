@@ -1,5 +1,7 @@
 mod app;
 mod gui;
+mod keymap;
+mod window;
 
 use app::NirugameApp;
 use nirugame::{config, games, music, systems};
@@ -139,7 +141,7 @@ fn main() {
         claim: None,
         conn: None,
     };
-    let mut app = gui::ui::Widgets::new(app, "NIRUGAME");
+    let mut app = window::Window::new(app);
     if let Err(error) = gui::shell::run(&mut app, opts, started) {
         eprintln!("nirugame: display/window initialization failed: {error}");
         std::process::exit(1);

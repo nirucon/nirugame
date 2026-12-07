@@ -115,7 +115,9 @@ nirugame --version
 | `F` | Favourite on or off |
 | `G` | Grid or list |
 | `F5` | Rescan the libraries and ROM folders (in Music: the SID folder) |
-| `Esc` | Close |
+| `?` or `F1` | All keys (in the search field `?` types, `F1` shows the keys) |
+| `Esc` | Close the top layer: the help, the search field, the search, then the window |
+| `Ctrl+Q` or `Ctrl+W` | Quit |
 
 In the Music tab: `Up` / `Down` choose a track, `Enter` plays it as
 background music, `N` opens it in NIRUSID and `S` stops the music.

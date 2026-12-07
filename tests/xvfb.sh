@@ -146,6 +146,20 @@ sleep 0.8
 [ "$(px 4 4)" = 2e3440 ] || fail "theme did not reload: $(px 4 4)"
 echo "live theme ok"
 
+# The help overlay from the key table: F1 and ? open it, Esc closes it
+# (and not the window); in the search field ? types.
+k F1
+grep -q 'nirugame|help|open' "$SB/err" || fail "F1 did not open the help"
+k Escape
+kill -0 "$A" 2>/dev/null || fail "Esc in the help closed the window"
+k question
+[ "$(grep -c 'nirugame|help|open' "$SB/err")" = 2 ] || fail "? did not open the help"
+k Escape slash question
+[ "$(grep -c 'nirugame|help|open' "$SB/err")" = 2 ] || fail "? in the search opened the help"
+k Escape Escape
+kill -0 "$A" 2>/dev/null || fail "Esc after the search closed the window"
+echo "help ok"
+
 # Down selects the second game; Enter launches it through steam.
 k Down Return
 grep -q -- '-applaunch 200' "$SB/steam.log" 2>/dev/null || fail "Enter did not launch Beta Run"

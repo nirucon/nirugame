@@ -1,5 +1,27 @@
 # Changelog
 
+## Unreleased (p5-kit2): 0.4.0
+
+The suite's key standard and look from NIRUKIT 0.6.0 (`nirukit::keys`,
+`nirukit::look`); needs NIRUKIT 0.6.0.
+
+- `?` and `F1` open the suite's help overlay with every key, drawn from the
+  same key table the keys are read from. In the search field `?` types and
+  `F1` shows the keys. `Esc`, `?`, `F1`, `q` or a click outside closes the
+  overlay; the footer says `? keys`.
+- `Ctrl+Q` and `Ctrl+W` quit (new; `Esc` still closes the window when
+  nothing else is open).
+- All earlier keys keep working, with Shift as before (`Shift+Enter` the
+  other launcher, Shift with the arrows moves as without). Ctrl with Home,
+  End or the arrows to the side no longer moves (it never was a key of its
+  own).
+- HiDPI: text, the margins, the details pane, the grid and the logo follow
+  the suite's scale (`NIRU_UI_SCALE`, `ui_scale` in
+  `~/.config/niruwm/appearance.toml`, else `Xft.dpi`); at scale 1 nothing
+  changes.
+- An error saving the favourites reads "Could not save the favourites:
+  REASON".
+
 ## 0.3.3 (2026-12-07)
 
 - Built on NIRUKIT 0.5.0 (was 0.3.0), the shared toolkit of the NIRUX GUI

@@ -3,7 +3,8 @@ use crate::gui::logo;
 use crate::gui::shell::Waker;
 use crate::gui::theme::{blend, Palette};
 use crate::gui::ui::WidgetApp as App;
-use crate::gui::ui::{keys, Btn, Frame, KeyEv, State, Sz, Ui};
+use crate::gui::ui::{Btn, Frame, KeyEv, State, Sz, Ui};
+use crate::keymap::{self, K};
 use nirugame::{
     config,
     games::{self, Catalog, Game, Kind},
@@ -12,6 +13,8 @@ use nirugame::{
     systems::{self, System},
     thumbs::{self, Image, Reply, Request},
 };
+use nirukit::keys::Keymap;
+use nirukit::look::{self, px};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, Sender};
@@ -121,6 +124,10 @@ fn fnv(s: &str) -> u64 {
 }
 
 pub struct NirugameApp {
+    /// The keys (the help overlay is drawn from them too).
+    pub keymap: Keymap<K>,
+    /// What the key being handled means, from the window (`window.rs`).
+    pub act: Option<K>,
     games: Vec<Game>,
     /// Lower-case search text of each game.
     search: Vec<String>,
@@ -250,6 +257,8 @@ impl NirugameApp {
             }
         }
         let mut app = Self {
+            keymap: keymap::table(),
+            act: None,
             games: Vec::new(),
             search: Vec::new(),
             by_key: HashMap::new(),
@@ -560,7 +569,7 @@ impl NirugameApp {
             false,
         ));
         if let Err(e) = self.library.save_to(&library::path()) {
-            self.message = Some((format!("Favourites not saved: {e}"), true));
+            self.message = Some((look::could_not("save the favourites", &e.to_string()), true));
         }
         self.fav[i as usize] = on;
         self.refilter();
@@ -909,8 +918,8 @@ impl NirugameApp {
         let width = ui.width();
         let off = view.y - ui.cursor_y();
         let (rh, cols) = if self.grid {
-            let tw = 150;
-            (200, ((width / tw).max(1)) as usize)
+            let tw = px(150);
+            (px(200), ((width / tw).max(1)) as usize)
         } else {
             ((ui.line_h(Sz::Body) + ui.line_h(Sz::Tiny) + 22).max(54), 1)
         };
@@ -1201,12 +1210,12 @@ impl NirugameApp {
     fn footer(&self, ui: &mut Ui, pal: &Palette) {
         let hints = if self.view == View::Music {
             if self.nirusid.is_some() {
-                "Up/Down track · Enter play · N open in NIRUSID · S stop · Tab view · Esc close"
+                "Up/Down track · Enter play · N open in NIRUSID · S stop · Tab view · ? keys · Esc close"
             } else {
-                "Up/Down track · Enter play · S stop · Tab view · Esc close"
+                "Up/Down track · Enter play · S stop · Tab view · ? keys · Esc close"
             }
         } else {
-            "Arrows move · Enter launch · / search · Tab view · F favourite · G grid · F5 rescan · Esc close"
+            "Arrows move · Enter launch · / search · Tab view · F favourite · G grid · F5 rescan · ? keys · Esc close"
         };
         ui.flow(|ui| {
             let w = ui.width() - 200;
@@ -1269,11 +1278,12 @@ impl App for NirugameApp {
         }
         let pal = ui.pal.clone();
         let screen = ui.screen;
-        let m = if screen.w < 480 { 10 } else { 16 };
+        let m = if screen.w < px(480) { px(10) } else { px(16) };
         let area = Rect::new(m, m, (screen.w - 2 * m).max(40), (screen.h - 2 * m).max(40));
         ui.set_area(area);
         let (x, y) = (ui.left(), ui.cursor_y());
-        let logo = logo::title(ui, "NIRUGAME", 4);
+        let dot = look::scale().floor().max(1.0) as i32;
+        let logo = logo::title(ui, "NIRUGAME", 4 * dot);
         let sub = "// retro game launcher";
         let sub_w = ui.text_width(sub, Sz::Small);
         let count = if self.scan.is_some() && self.games.is_empty() {
@@ -1366,7 +1376,7 @@ impl App for NirugameApp {
             );
             self.music_view(ui, rest);
         } else {
-            let pane_w = if body.w >= 820 { 320 } else { 0 };
+            let pane_w = if body.w >= px(820) { px(320) } else { 0 };
             let list_w = if pane_w > 0 {
                 body.w - pane_w - 14
             } else {
@@ -1401,91 +1411,100 @@ impl App for NirugameApp {
     }
 
     fn key(&mut self, k: &KeyEv, st: &mut State) -> bool {
-        if k.is(keys::ESCAPE) {
-            if st.typing() {
-                st.blur();
-            } else if !self.query.is_empty() && self.view != View::Music {
-                self.query.clear();
-                self.dirty = true;
-            } else {
+        // The window looked the key up in the key table (`keymap.rs`).
+        let Some(act) = self.act else {
+            return false;
+        };
+        let typing = st.typing();
+        match act {
+            K::Close => {
+                if typing {
+                    st.blur();
+                } else if !self.query.is_empty() && self.view != View::Music {
+                    self.query.clear();
+                    self.dirty = true;
+                } else {
+                    st.quit = true;
+                }
+                return true;
+            }
+            K::Quit => {
                 st.quit = true;
+                return true;
             }
-            return true;
-        }
-        if (k.ks == keys::TAB || k.ks == keys::ISO_LEFT_TAB) && !k.ctrl && !k.alt {
-            st.blur();
-            let next = self.next_view(k.shift || k.ks == keys::ISO_LEFT_TAB);
-            self.set_view(st, next);
-            self.message = None;
-            return true;
-        }
-        if k.is(keys::F5) {
-            if self.view == View::Music {
-                self.refresh_music();
-            } else {
-                self.rescan();
+            K::NextView | K::PrevView => {
+                st.blur();
+                let next = self.next_view(act == K::PrevView);
+                self.set_view(st, next);
+                self.message = None;
+                return true;
             }
-            return true;
-        }
-        if self.view != View::Music
-            && ((k.ctrl && matches!(k.ch, Some('f') | Some('F')))
-                || (!st.typing() && !k.ctrl && !k.alt && k.ch == Some('/')))
-        {
-            st.focus_field(SEARCH);
-            return true;
+            K::Rescan => {
+                if self.view == View::Music {
+                    self.refresh_music();
+                } else {
+                    self.rescan();
+                }
+                return true;
+            }
+            // `/` types in the search field; Ctrl+F always finds.
+            K::Find if self.view != View::Music && (!typing || k.ch != Some('/')) => {
+                st.focus_field(SEARCH);
+                return true;
+            }
+            _ => {}
         }
         if self.view == View::Music {
             let n = self.tracks.len();
-            return match k.ks {
-                keys::DOWN if n > 0 => {
+            return match act {
+                K::Down if n > 0 => {
                     self.music_sel = (self.music_sel + 1).min(n - 1);
                     true
                 }
-                keys::UP => {
+                K::Up => {
                     self.music_sel = self.music_sel.saturating_sub(1);
                     true
                 }
-                _ if k.enter() => {
+                K::Launch | K::LaunchOther => {
                     if let Some(t) = self.tracks.get(self.music_sel).map(|t| t.path.clone()) {
                         self.select_track(Some(&t));
                     }
                     true
                 }
-                _ if !k.ctrl && !k.alt && matches!(k.ch, Some('n') | Some('N')) => {
+                K::OpenNirusid => {
                     self.open_nirusid();
                     true
                 }
-                _ if !k.ctrl && !k.alt && matches!(k.ch, Some('s') | Some('S')) => {
+                K::StopMusic => {
                     self.select_track(None);
                     true
                 }
                 _ => false,
             };
         }
-        let typing = st.typing();
         let cols = if self.grid {
             self.cols.max(1) as isize
         } else {
             1
         };
-        match k.ks {
-            keys::DOWN if !k.ctrl && !k.alt => self.move_by(cols, st),
-            keys::UP if !k.ctrl && !k.alt => self.move_by(-cols, st),
-            keys::RIGHT if self.grid && !typing && !k.ctrl => self.move_by(1, st),
-            keys::LEFT if self.grid && !typing && !k.ctrl => self.move_by(-1, st),
-            keys::PAGE_DOWN => self.move_by(self.page.max(1) as isize, st),
-            keys::PAGE_UP => self.move_by(-(self.page.max(1) as isize), st),
-            keys::HOME if !typing => self.move_by(-(self.filtered.len() as isize), st),
-            keys::END if !typing => self.move_by(self.filtered.len() as isize, st),
-            _ if k.enter() => {
-                self.launch_current(k.shift);
+        match act {
+            K::Down => self.move_by(cols, st),
+            K::Up => self.move_by(-cols, st),
+            K::Right if self.grid && !typing => self.move_by(1, st),
+            K::Left if self.grid && !typing => self.move_by(-1, st),
+            K::PageDown => self.move_by(self.page.max(1) as isize, st),
+            K::PageUp => self.move_by(-(self.page.max(1) as isize), st),
+            K::Home if !typing => self.move_by(-(self.filtered.len() as isize), st),
+            K::End if !typing => self.move_by(self.filtered.len() as isize, st),
+            K::Launch | K::LaunchOther => {
+                self.launch_current(act == K::LaunchOther);
                 true
             }
-            _ if !typing && !k.ctrl && !k.alt && matches!(k.ch, Some('f') | Some('F')) => {
+            K::Favourite if !typing => {
                 self.toggle_favourite();
                 true
             }
-            _ if !typing && !k.ctrl && !k.alt && matches!(k.ch, Some('g') | Some('G')) => {
+            K::Grid if !typing => {
                 self.grid = !self.grid;
                 self.geo = None;
                 self.follow = true;
