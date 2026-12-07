@@ -148,7 +148,10 @@ echo "live theme ok"
 
 # The help overlay from the key table: F1 and ? open it, Esc closes it
 # (and not the window); in the search field ? types.
-k F1
+# F1 by its keycode: some xdotool builds send the keysym F1 on another
+# level of the key (with a modifier), which is not the plain F1 a person presses.
+f1=$(xmodmap -display "$D" -pke 2>/dev/null | awk '$4 == "F1" {print $2; exit}')
+k "${f1:-F1}"
 grep -q 'nirugame|help|open' "$SB/err" || fail "F1 did not open the help"
 k Escape
 kill -0 "$A" 2>/dev/null || fail "Esc in the help closed the window"
