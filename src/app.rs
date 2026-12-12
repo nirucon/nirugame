@@ -13,6 +13,7 @@ use nirugame::{
     systems::{self, System},
     thumbs::{self, Image, Reply, Request},
 };
+use nirukit::icons as nf;
 use nirukit::keys::Keymap;
 use nirukit::look::{self, px};
 use std::collections::{HashMap, VecDeque};
@@ -1221,12 +1222,13 @@ impl NirugameApp {
             let w = ui.width() - 200;
             let h = ui.ellipsize(hints, Sz::Tiny, w.max(80));
             ui.label(&h, Sz::Tiny, pal.disabled);
+            let note = ui.tx.icon_or(nf::MUSIC_NOTE, '♪');
             match self.current_track() {
                 Some(track) => {
-                    let t = format!("♪ {}", track.title);
+                    let t = format!("{note} {}", track.title);
                     ui.label(&t, Sz::Tiny, pal.accent)
                 }
-                None => ui.label("♪ Off", Sz::Tiny, pal.disabled),
+                None => ui.label(&format!("{note} Off"), Sz::Tiny, pal.disabled),
             };
         });
     }
